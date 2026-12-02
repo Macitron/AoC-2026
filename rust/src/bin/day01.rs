@@ -1,5 +1,6 @@
+#![feature(binary_heap_into_iter_sorted)]
+
 use std::cmp::{Ordering, Reverse};
-use std::collections::hash_map::Entry;
 use std::collections::{BinaryHeap, HashMap};
 use std::fs::File;
 use std::io::{BufRead, BufReader};
@@ -62,11 +63,7 @@ fn part1(ids: &[u32]) -> u32 {
             heap.push(IdCount((*id, *count)));
             heap
         })
-        .iter()
-        // it might not be obvious why this works: `.take()` doesn't continuously call `pop()`,
-        // but rather iterates over the underlying vector store, which isn't what we want in the
-        // general sense. BUT, this problem only needs the top 3 elements in the heap, which will
-        // be in the order that we need in the underlying vector. QED
+        .into_iter_sorted()
         .take(3)
         .fold(1, |a, b| a * b.id())
 }
@@ -83,7 +80,7 @@ fn part2(ids: &[u32]) -> u32 {
             heap.push(Reverse(IdCount((*id, *count))));
             heap
         })
-        .iter()
+        .into_iter_sorted()
         .take(3)
         .fold(1, |a, b| a * b.0.id())
 }
