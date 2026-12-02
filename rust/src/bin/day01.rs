@@ -1,6 +1,6 @@
 #![feature(binary_heap_into_iter_sorted)]
 
-use std::cmp::{Ordering, Reverse};
+use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap};
 use std::fs::File;
 use std::io::{BufRead, BufReader};
@@ -13,36 +13,34 @@ fn main() {
         .map(|line| line.parse::<u32>().unwrap())
         .collect::<Vec<u32>>();
 
-    let p1_answer = part1(&ids);
+    let p1_answer = solve(&ids, false);
     println!("Part 1: {}", p1_answer);
 
-    let p2_answer = part2(&ids);
+    let p2_answer = solve(&ids, true);
     println!("Part 2: {}", p2_answer);
 }
 
-struct IdCount((u32, u32));
-
-impl IdCount {
-    fn id(&self) -> u32 {
-        self.0.0
-    }
-
-    fn count(&self) -> u32 {
-        self.0.1
-    }
+struct IdCount {
+    id: u32,
+    count: u32,
+    reverse: bool,
 }
 
 impl Eq for IdCount {}
 
 impl PartialEq<Self> for IdCount {
     fn eq(&self, other: &Self) -> bool {
-        self.count() == other.count()
+        self.count == other.count
     }
 }
 
 impl PartialOrd<Self> for IdCount {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        self.count().partial_cmp(&other.count())
+        if self.reverse {
+            other.count.partial_cmp(&self.count)
+        } else {
+            self.count.partial_cmp(&other.count)
+        }
     }
 }
 
@@ -52,7 +50,7 @@ impl Ord for IdCount {
     }
 }
 
-fn part1(ids: &[u32]) -> u32 {
+fn solve(ids: &[u32], reverse: bool) -> u32 {
     ids.iter()
         .fold(HashMap::new(), |mut map, id| {
             *map.entry(*id).or_insert(0u32) += 1u32;
@@ -60,27 +58,14 @@ fn part1(ids: &[u32]) -> u32 {
         })
         .iter()
         .fold(BinaryHeap::new(), |mut heap, (id, count)| {
-            heap.push(IdCount((*id, *count)));
+            heap.push(IdCount {
+                id: *id,
+                count: *count,
+                reverse,
+            });
             heap
         })
         .into_iter_sorted()
         .take(3)
-        .fold(1, |a, b| a * b.id())
-}
-
-fn part2(ids: &[u32]) -> u32 {
-    // literally the EXACT same thing as part 1 but the binaryheap fold wraps IdCount in a Reverse
-    ids.iter()
-        .fold(HashMap::new(), |mut map, id| {
-            *map.entry(*id).or_insert(0u32) += 1u32;
-            map
-        })
-        .iter()
-        .fold(BinaryHeap::new(), |mut heap, (id, count)| {
-            heap.push(Reverse(IdCount((*id, *count))));
-            heap
-        })
-        .into_iter_sorted()
-        .take(3)
-        .fold(1, |a, b| a * b.0.id())
+        .fold(1, |a, b| a * b.id)
 }
