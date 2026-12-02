@@ -1,4 +1,4 @@
-use std::cmp::Ordering;
+use std::cmp::{Ordering, Reverse};
 use std::collections::hash_map::Entry;
 use std::collections::{BinaryHeap, HashMap};
 use std::fs::File;
@@ -14,6 +14,9 @@ fn main() {
 
     let p1_answer = part1(&ids);
     println!("Part 1: {}", p1_answer);
+
+    let p2_answer = part2(&ids);
+    println!("Part 2: {}", p2_answer);
 }
 
 struct IdCount((u32, u32));
@@ -66,4 +69,21 @@ fn part1(ids: &[u32]) -> u32 {
         // be in the order that we need in the underlying vector. QED
         .take(3)
         .fold(1, |a, b| a * b.id())
+}
+
+fn part2(ids: &[u32]) -> u32 {
+    // literally the EXACT same thing as part 1 but the binaryheap fold wraps IdCount in a Reverse
+    ids.iter()
+        .fold(HashMap::new(), |mut map, id| {
+            *map.entry(*id).or_insert(0u32) += 1u32;
+            map
+        })
+        .iter()
+        .fold(BinaryHeap::new(), |mut heap, (id, count)| {
+            heap.push(Reverse(IdCount((*id, *count))));
+            heap
+        })
+        .iter()
+        .take(3)
+        .fold(1, |a, b| a * b.0.id())
 }
