@@ -24,17 +24,21 @@ fn pos_of(c: char) -> i32 {
 }
 
 fn part1(steps: &[char]) -> usize {
-    let mut dist_traveled = 0;
-    let mut rainbow_pos = 0;
+    steps
+        .iter()
+        .map(|&c| pos_of(c))
+        .fold((0, 0), |(dist_traveled, rainbow_pos), c_pos| {
+            let distance = c_pos - pos_of(RAINBOW[rainbow_pos]);
+            let normalized_dist = if distance == 0 {
+                6
+            } else {
+                distance.rem_euclid(6) as usize
+            };
 
-    for &c in steps {
-        let rainbow_color = RAINBOW[rainbow_pos];
-        let distance = pos_of(c) - pos_of(rainbow_color);
-        let normalized_dist = if distance == 0 { 6 } else { distance.rem_euclid(6) as usize };
-
-        dist_traveled += normalized_dist;
-        rainbow_pos = (rainbow_pos + normalized_dist) % 6;
-    }
-
-    dist_traveled
+            (
+                dist_traveled + normalized_dist,
+                (rainbow_pos + normalized_dist) % 6,
+            )
+        })
+        .0
 }
