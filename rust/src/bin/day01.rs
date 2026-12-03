@@ -6,7 +6,7 @@ use std::fs::File;
 use std::io::{BufRead, BufReader};
 
 fn main() {
-    let infile = BufReader::new(File::open("../input/01").unwrap());
+    let infile = BufReader::new(File::open("input/01").unwrap());
     let ids = infile
         .lines()
         .map(|res| res.unwrap())
