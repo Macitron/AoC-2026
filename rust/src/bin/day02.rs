@@ -48,36 +48,26 @@ fn part1(steps: &[char]) -> usize {
 }
 
 fn part2(steps: &[char]) -> usize {
-    // sketch of the proof:
-    // - consume all the Rs, as that will start with displacement by 6 and keep adding 6s
-    // - then consume all the Vs, as that will displace by 5 once and then keep adding 6s
-    // - then consume all the Bs, as that will displace by 5 once and then keep adding 6s
-    // - keep going backwards for GYO
-    // - if any color is missing then calculate the distance from the last existing color
-    // - show this maximizes the distance traveled
-
     let color_counts = steps.iter().fold(HashMap::new(), |mut counts, &c| {
         *counts.entry(c).or_insert(0usize) += 1;
         counts
     });
-    eprintln!("color counts = {color_counts:#?}");
 
-    let mut total_dist = 0;
-    let mut last_color = 'x'; // bogus initial value
-    for &idx in [0usize, 5, 4, 3, 2, 1]
+    [0usize, 5, 4, 3, 2, 1]
         .iter()
         .filter(|&idx| color_counts.contains_key(&RAINBOW[*idx]))
-    {
-        let cur_color = RAINBOW[idx];
-        let color_count = *color_counts.get(&cur_color).unwrap();
-        let init_displacement = if last_color == 'x' {
-            6usize
-        } else {
-            (pos_of(cur_color) - pos_of(last_color)).rem_euclid(6) as usize
-        };
-        total_dist += init_displacement + (color_count - 1) * 6;
-        last_color = cur_color;
-    }
-
-    total_dist
+        .fold((0, 'x'), |(total_dist, last_color), &idx| {
+            let cur_color = RAINBOW[idx];
+            (
+                total_dist
+                    + if last_color == 'x' {
+                        6
+                    } else {
+                        (pos_of(cur_color) - pos_of(last_color)).rem_euclid(6) as usize
+                    }
+                    + (*color_counts.get(&cur_color).unwrap() - 1) * 6,
+                cur_color,
+            )
+        })
+        .0
 }
