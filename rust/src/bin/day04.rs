@@ -16,6 +16,10 @@ fn main() {
 
     let p1_answer = part1(&instructions);
     println!("Part 1: {p1_answer}");
+
+    let p2_barcode = instructions.concat();
+    let p2_answer = line_isns(&p2_barcode);
+    println!("Part 2: {p2_answer}");
 }
 
 fn line_isns(line: &[char]) -> usize {
